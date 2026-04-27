@@ -1,4 +1,6 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stock Dashboard
+
+A comprehensive stock market dashboard built with Next.js, featuring portfolio management, watchlist, and real-time stock data visualization.
 
 ## Getting Started
 
