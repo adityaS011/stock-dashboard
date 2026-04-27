@@ -66,4 +66,13 @@ export interface PortfolioSummary {
   dayChangePercent: number;
 }
 
+// Matches GET /api/markets/indices → data.indices
+export interface MarketIndex {
+  name: string;
+  symbol: string;
+  value: number;
+  change: number;
+  changePercent: number;
+}
+
 export type Period = "1d" | "1w" | "1m" | "1y";

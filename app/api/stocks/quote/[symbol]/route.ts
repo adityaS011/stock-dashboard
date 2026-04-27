@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import { MOCK_QUOTES } from "@/lib/mocks/stocks.mock";
+import { getQuote } from "@/lib/finnhub";
 
 // GET /api/stocks/quote/:symbol
 // Returns the current quote for a stock symbol
-// Response: StockQuote
+// Response: { data: StockQuote, error: null }
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: { symbol: string } }
 ) {
   const symbol = params.symbol.toUpperCase();
-  const quote = MOCK_QUOTES.find((q) => q.symbol === symbol);
 
-  if (!quote) {
-    return NextResponse.json({ error: "Symbol not found" }, { status: 404 });
+  try {
+    const quote = await getQuote(symbol);
+    return NextResponse.json({ data: quote, error: null });
+  } catch (err) {
+    return NextResponse.json({ data: null, error: "Failed to fetch quote" }, { status: 502 });
   }
-
-  return NextResponse.json({ data: quote, error: null });
 }

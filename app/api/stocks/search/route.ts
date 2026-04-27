@@ -1,24 +1,21 @@
 import { NextResponse } from "next/server";
-import { MOCK_QUOTES } from "@/lib/mocks/stocks.mock";
+import { searchSymbols } from "@/lib/finnhub";
 
 // GET /api/stocks/search?q=<query>
-// Searches stocks by symbol or name (case-insensitive)
-// Response: { results: StockSearchResult[] }
+// Searches stocks by symbol or name
+// Response: { data: { results: StockSearchResult[] }, error: null }
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const q = (searchParams.get("q") ?? "").toLowerCase();
+  const q = searchParams.get("q") ?? "";
 
-  if (!q) {
+  if (!q.trim()) {
     return NextResponse.json({ data: { results: [] }, error: null });
   }
 
-  const results = MOCK_QUOTES
-    .filter(
-      (stock) =>
-        stock.symbol.toLowerCase().includes(q) ||
-        stock.name.toLowerCase().includes(q)
-    )
-    .map(({ symbol, name }) => ({ symbol, name }));
-
-  return NextResponse.json({ data: { results }, error: null });
+  try {
+    const results = await searchSymbols(q);
+    return NextResponse.json({ data: { results }, error: null });
+  } catch (err) {
+    return NextResponse.json({ data: null, error: "Failed to search symbols" }, { status: 502 });
+  }
 }
