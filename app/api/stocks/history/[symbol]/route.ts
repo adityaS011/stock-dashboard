@@ -9,13 +9,13 @@ const PERIOD_SECONDS: Record<string, { from: () => number; resolution: string }>
 };
 
 // GET /api/stocks/history/:symbol?period=1d|1w|1m|1y
-// Returns OHLCV candles for the given period
 // Response: { data: { symbol, period, candles: StockCandle[] }, error: null }
-export async function GET(
+export const GET = async (
   request: Request,
-  { params }: { params: { symbol: string } }
-) {
-  const symbol = params.symbol.toUpperCase();
+  { params }: { params: Promise<{ symbol: string }> }
+) => {
+  const { symbol: raw } = await params;
+  const symbol = raw.toUpperCase();
   const { searchParams } = new URL(request.url);
   const period = searchParams.get("period") ?? "1m";
   const config = PERIOD_SECONDS[period] ?? PERIOD_SECONDS["1m"];
@@ -24,7 +24,7 @@ export async function GET(
   try {
     const candles = await getCandles(symbol, config.from(), to, config.resolution);
     return NextResponse.json({ data: { symbol, period, candles }, error: null });
-  } catch (err) {
+  } catch {
     return NextResponse.json({ data: null, error: "Failed to fetch history" }, { status: 502 });
   }
-}
+};
